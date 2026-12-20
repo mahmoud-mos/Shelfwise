@@ -1,0 +1,2 @@
+# Apache 2.4: nobody can download files from this folder through the web server.
+Require all denied

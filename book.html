@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Shelfwise - book details." />
+  <title>Book - Shelfwise</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="book-view">
+
+  <div id="scene" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- ========== HEADER ========== -->
+  <header id="header">
+    <button id="backBtn" class="glass roundBtn" type="button" aria-label="Go back">Back</button>
+
+    <nav id="tabs" class="glass" aria-label="Main">
+      <span id="lens" aria-hidden="true"></span>
+      <a id="browseTab" class="tab" href="index.html">Browse</a>
+      <a id="libraryTab" class="tab" href="index.html?view=library">Library</a>
+      <a id="askTab" class="tab" href="ask.html">Ask AI</a>
+    </nav>
+
+    <button id="meBtn" class="glass roundBtn" type="button" aria-label="Open profile menu"
+            aria-expanded="false" aria-controls="menu">Me</button>
+    <div id="menu" class="glass" hidden="hidden">
+      <p id="menuUser" class="menu-user" hidden="hidden"></p>
+      <p id="menuText"></p>
+      <div class="menu-actions">
+        <a id="loginLink" class="small menu-btn" href="auth.html?mode=login">Log in</a>
+        <a id="registerLink" class="small menu-btn" href="auth.html?mode=register">Create account</a>
+        <button id="logoutBtn" class="small menu-btn" type="button" hidden="hidden">Log out</button>
+        <button id="darkBtn" class="small menu-btn" type="button">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="glass" role="status" aria-live="polite" hidden="hidden"></div>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main id="bookPage">
+    <noscript>
+      <p class="empty glass">Shelfwise needs JavaScript to show the book. Please turn it on.</p>
+    </noscript>
+
+    <p id="bookLoading" class="empty glass loading">Loading book details...</p>
+
+    <section id="bookShowcase" aria-label="Book cover" hidden="hidden"></section>
+
+    <article id="bookDetails" class="glass" hidden="hidden">
+      <h1 id="bookTitle">Book</h1>
+      <p class="byline">by <a id="bookAuthor" class="link" href="#"></a></p>
+
+      <p class="facts">
+        <a id="bookGenre" class="tag" href="#"></a>
+        <a id="bookSeries" class="tag" href="#" hidden="hidden"></a>
+        <span id="bookRating" class="rating-badge" hidden="hidden"></span>
+      </p>
+
+      <p id="bookDescription" class="book-description"></p>
+
+      <dl class="info-stats">
+        <div><dt>Author</dt><dd id="statAuthor"></dd></div>
+        <div><dt>Genre</dt><dd id="statGenre"></dd></div>
+        <div><dt>Series</dt><dd id="statSeries"></dd></div>
+        <div><dt>Rating</dt><dd id="statRating"></dd></div>
+        <div><dt>Pages</dt><dd id="statPages"></dd></div>
+        <div><dt>Price</dt><dd id="statPrice"></dd></div>
+      </dl>
+
+      <div class="actions">
+        <button id="saveBtn" class="small" type="button"></button>
+        <a class="small" href="index.html">Browse more books</a>
+      </div>
+    </article>
+
+    <p id="notFound" class="empty glass" hidden="hidden">
+      We could not find that book. <a class="link" href="index.html">Go back to Browse</a>
+    </p>
+
+    <section id="related" hidden="hidden">
+      <h2 id="relatedTitle">You might also like</h2>
+      <div id="relatedBooks"></div>
+    </section>
+  </main>
+
+  <footer id="pageFooter">
+    <p>Catalog data powered by PHP, SQLite, and TF-IDF similarity recommendations.</p>
+  </footer>
+
+  <script src="common.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>

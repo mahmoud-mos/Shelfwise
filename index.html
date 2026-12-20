@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Shelfwise - browse books, build your own library and get recommendations." />
+  <title>Shelfwise</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Background decorative blobs -->
+  <div id="scene" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- ========== HEADER ========== -->
+  <header id="header">
+    <button id="backBtn" class="glass roundBtn" type="button" aria-label="Go back">Back</button>
+
+    <nav id="tabs" class="glass" aria-label="Main">
+      <span id="lens" aria-hidden="true"></span>
+      <a id="browseTab" class="tab" href="index.html">Browse</a>
+      <a id="libraryTab" class="tab" href="index.html?view=library">Library</a>
+      <a id="askTab" class="tab" href="ask.html">Ask AI</a>
+    </nav>
+
+    <button id="meBtn" class="glass roundBtn" type="button" aria-label="Open profile menu" aria-expanded="false"
+      aria-controls="menu">Me</button>
+    <div id="menu" class="glass" hidden="hidden">
+      <p id="menuUser" class="menu-user" hidden="hidden"></p>
+      <p id="menuText"></p>
+      <div class="menu-actions">
+        <a id="loginLink" class="small menu-btn" href="auth.html?mode=login">Log in</a>
+        <a id="registerLink" class="small menu-btn" href="auth.html?mode=register">Create account</a>
+        <button id="logoutBtn" class="small menu-btn" type="button" hidden="hidden">Log out</button>
+        <button id="darkBtn" class="small menu-btn" type="button">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast feedback banner -->
+  <div id="toast" class="glass" role="status" aria-live="polite" hidden="hidden"></div>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main>
+    <div id="viewHeader">
+      <h1 id="pageTitle">Shelfwise</h1>
+      <div id="genreFilter" hidden="hidden">
+        <label for="genreSelect" class="sr-only">Filter by genre</label>
+        <select id="genreSelect" class="glass">
+          <option value="">All genres</option>
+        </select>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="empty glass">Shelfwise needs JavaScript to show the books. Please turn it on.</p>
+    </noscript>
+
+    <section id="books" aria-label="Books"></section>
+
+    <nav id="pagination" aria-label="Pagination" hidden="hidden"></nav>
+  </main>
+
+  <footer id="pageFooter">
+    <p>Catalog data powered by PHP, SQLite, and TF-IDF similarity recommendations.</p>
+  </footer>
+
+  <!-- ========== BOTTOM BAR ========== -->
+  <div id="bottomBar">
+    <div id="searchWrap">
+      <div id="searchResults" class="glass" aria-live="polite" hidden="hidden"></div>
+
+      <form id="searchBox" class="glass" role="search">
+        <label for="searchInput" class="sr-only">Search by title, author, genre, or keywords</label>
+        <input id="searchInput" type="text" placeholder="Search title, author, or genre" autocomplete="off" />
+        <button type="submit">Search</button>
+      </form>
+
+      <a id="recBtn" class="glass" href="index.html?view=recommend" hidden="hidden">Find recommendations</a>
+    </div>
+  </div>
+
+  <!-- ========== BOOK CARD TEMPLATE ========== -->
+  <template id="cardTemplate">
+    <article class="card">
+      <div class="card-body">
+        <h2 class="card-title"><a class="title-link" href="#"></a></h2>
+        <a class="link author-link" href="#"></a>
+        <p class="reason" hidden="hidden"></p>
+        <p class="facts">
+          <a class="tag genre-link" href="#"></a>
+          <span class="price"></span>
+          <span class="pages"></span>
+        </p>
+        <div class="actions">
+          <button class="small save-btn" type="button"></button>
+          <button class="small info-btn" type="button" aria-expanded="false">Info</button>
+        </div>
+      </div>
+
+      <div class="info" hidden="hidden">
+        <p class="info-description"></p>
+        <dl class="info-stats">
+          <div>
+            <dt>Genre</dt>
+            <dd class="stat-genre"></dd>
+          </div>
+          <div>
+            <dt>Series</dt>
+            <dd class="stat-series"></dd>
+          </div>
+          <div>
+            <dt>Rating</dt>
+            <dd class="stat-rating"></dd>
+          </div>
+          <div>
+            <dt>Pages</dt>
+            <dd class="stat-pages"></dd>
+          </div>
+          <div>
+            <dt>Price</dt>
+            <dd class="stat-price"></dd>
+          </div>
+        </dl>
+        <a class="small open-book" href="#">Open full book page &#8594;</a>
+      </div>
+    </article>
+  </template>
+
+  <script src="common.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

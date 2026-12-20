@@ -1,0 +1,178 @@
+[
+  {
+    "id": "dune",
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "genre": "Science Fiction",
+    "series": "Dune",
+    "description": "A noble heir is sent to a desert planet where one resource shapes empires.",
+    "pages": 412,
+    "price": 12.99,
+    "cover": "#3f7cac"
+  },
+  {
+    "id": "dune-messiah",
+    "title": "Dune Messiah",
+    "author": "Frank Herbert",
+    "genre": "Science Fiction",
+    "series": "Dune",
+    "description": "Years after the war, holding power turns out to cost more than winning it.",
+    "pages": 256,
+    "price": 11.99,
+    "cover": "#3f7cac"
+  },
+  {
+    "id": "neuromancer",
+    "title": "Neuromancer",
+    "author": "William Gibson",
+    "genre": "Science Fiction",
+    "series": "Sprawl",
+    "description": "A washed-up hacker is hired for one last job inside a corporate network.",
+    "pages": 271,
+    "price": 10.99,
+    "cover": "#3f7cac"
+  },
+  {
+    "id": "the-left-hand-of-darkness",
+    "title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "genre": "Science Fiction",
+    "series": "Hainish Cycle",
+    "description": "An envoy travels to a frozen world where people have no fixed gender.",
+    "pages": 304,
+    "price": 11.49,
+    "cover": "#3f7cac"
+  },
+  {
+    "id": "a-wizard-of-earthsea",
+    "title": "A Wizard of Earthsea",
+    "author": "Ursula K. Le Guin",
+    "genre": "Fantasy",
+    "series": "Earthsea",
+    "description": "A proud young mage learns the price of a spell cast out of pride.",
+    "pages": 183,
+    "price": 9.99,
+    "cover": "#4f7f4c"
+  },
+  {
+    "id": "the-tombs-of-atuan",
+    "title": "The Tombs of Atuan",
+    "author": "Ursula K. Le Guin",
+    "genre": "Fantasy",
+    "series": "Earthsea",
+    "description": "A girl raised as a priestess guards a buried temple until a stranger arrives.",
+    "pages": 163,
+    "price": 9.99,
+    "cover": "#4f7f4c"
+  },
+  {
+    "id": "the-hobbit",
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien",
+    "genre": "Fantasy",
+    "series": "Middle-earth",
+    "description": "A reluctant homebody joins a company of dwarves to reclaim a stolen mountain.",
+    "pages": 310,
+    "price": 10.99,
+    "cover": "#4f7f4c"
+  },
+  {
+    "id": "murder-on-the-orient-express",
+    "title": "Murder on the Orient Express",
+    "author": "Agatha Christie",
+    "genre": "Mystery",
+    "series": "Hercule Poirot",
+    "description": "A murder on a snowbound train and a carriage full of suspects.",
+    "pages": 256,
+    "price": 8.99,
+    "cover": "#b2573f"
+  },
+  {
+    "id": "the-abc-murders",
+    "title": "The ABC Murders",
+    "author": "Agatha Christie",
+    "genre": "Mystery",
+    "series": "Hercule Poirot",
+    "description": "A killer sends the detective alphabetical warnings before each crime.",
+    "pages": 256,
+    "price": 8.99,
+    "cover": "#b2573f"
+  },
+  {
+    "id": "gone-girl",
+    "title": "Gone Girl",
+    "author": "Gillian Flynn",
+    "genre": "Thriller",
+    "series": "",
+    "description": "A wife disappears on her anniversary and her husband becomes the prime suspect.",
+    "pages": 432,
+    "price": 13.99,
+    "cover": "#4f6f82"
+  },
+  {
+    "id": "pride-and-prejudice",
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "genre": "Classics",
+    "series": "",
+    "description": "Sharp-tongued Elizabeth Bennet and proud Mr Darcy misjudge each other.",
+    "pages": 279,
+    "price": 6.99,
+    "cover": "#8c6f2e"
+  },
+  {
+    "id": "kafka-on-the-shore",
+    "title": "Kafka on the Shore",
+    "author": "Haruki Murakami",
+    "genre": "Literary Fiction",
+    "series": "",
+    "description": "A runaway teenager and an old man who talks to cats follow converging paths.",
+    "pages": 467,
+    "price": 15.99,
+    "cover": "#b5637f"
+  },
+  {
+    "id": "sapiens",
+    "title": "Sapiens",
+    "author": "Yuval Noah Harari",
+    "genre": "Nonfiction",
+    "series": "",
+    "description": "A fast tour of how humans came to dominate the planet.",
+    "pages": 443,
+    "price": 16.99,
+    "cover": "#2f8277"
+  },
+  {
+    "id": "atomic-habits",
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "genre": "Nonfiction",
+    "series": "",
+    "description": "How tiny daily changes compound into lasting habits.",
+    "pages": 320,
+    "price": 14.99,
+    "cover": "#2f8277"
+  },
+  {
+    "id": "the-pragmatic-programmer",
+    "title": "The Pragmatic Programmer",
+    "author": "Andrew Hunt & David Thomas",
+    "genre": "Technology",
+    "series": "",
+    "description": "Practical habits for writing software you can keep changing.",
+    "pages": 352,
+    "price": 39.99,
+    "cover": "#3a6fd0"
+  },
+  {
+    "id": "algorithms-to-live-by",
+    "title": "Algorithms to Live By",
+    "author": "Brian Christian & Tom Griffiths",
+    "genre": "Technology",
+    "series": "",
+    "description": "What computer science can teach us about everyday decisions.",
+    "pages": 368,
+    "price": 17.99,
+    "cover": "#3a6fd0"
+  }
+]

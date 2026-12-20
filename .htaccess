@@ -1,0 +1,12 @@
+# Apache: never serve the database, the schema or documentation files.
+# (php -S users: router.php does the same job.)
+<FilesMatch "\.(db|sqlite|sql|md|json|csv|ipynb)$">
+    Require all denied
+</FilesMatch>
+
+<Files ".env">
+    Require all denied
+</Files>
+<FilesMatch "^\.env\.(?!example$)">
+    Require all denied
+</FilesMatch>

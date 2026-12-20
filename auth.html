@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Log in or create a Shelfwise account." />
+  <title>Account - Shelfwise</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="book-view">
+
+  <div id="scene" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- ========== HEADER ========== -->
+  <header id="header">
+    <button id="backBtn" class="glass roundBtn" type="button" aria-label="Go back">Back</button>
+
+    <nav id="tabs" class="glass" aria-label="Main">
+      <span id="lens" aria-hidden="true"></span>
+      <a id="browseTab" class="tab" href="index.html">Browse</a>
+      <a id="libraryTab" class="tab" href="index.html?view=library">Library</a>
+      <a id="askTab" class="tab" href="ask.html">Ask AI</a>
+    </nav>
+
+    <button id="meBtn" class="glass roundBtn" type="button" aria-label="Open profile menu"
+            aria-expanded="false" aria-controls="menu">Me</button>
+    <div id="menu" class="glass" hidden="hidden">
+      <p id="menuUser" class="menu-user" hidden="hidden"></p>
+      <p id="menuText"></p>
+      <div class="menu-actions">
+        <a id="loginLink" class="small menu-btn" href="auth.html?mode=login">Log in</a>
+        <a id="registerLink" class="small menu-btn" href="auth.html?mode=register">Create account</a>
+        <button id="logoutBtn" class="small menu-btn" type="button" hidden="hidden">Log out</button>
+        <button id="darkBtn" class="small menu-btn" type="button">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="glass" role="status" aria-live="polite" hidden="hidden"></div>
+
+  <!-- ========== AUTH CARD ========== -->
+  <main id="authMain">
+    <section id="authCard" class="glass" aria-labelledby="authHeading">
+      <div id="authTabs" class="mode-tabs" role="tablist" aria-label="Account mode">
+        <span id="authLens" aria-hidden="true"></span>
+        <button id="loginModeTab" class="mode-tab active" type="button" role="tab"
+                aria-selected="true" aria-controls="loginForm">Log in</button>
+        <button id="registerModeTab" class="mode-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="registerForm">Register</button>
+      </div>
+
+      <h1 id="authHeading">Welcome back</h1>
+      <p id="authSubtitle" class="auth-subtitle">Log in to access your saved library and recommendations.</p>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="auth-form" novalidate="novalidate">
+        <p id="loginFormError" class="form-error" role="alert" hidden="hidden"></p>
+
+        <div class="field">
+          <label for="loginIdentifier">Username or email</label>
+          <input id="loginIdentifier" name="identifier" type="text" autocomplete="username" />
+          <p id="loginIdentifierError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+          <p id="loginPasswordError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <button id="loginSubmitBtn" class="small saved auth-submit" type="submit">Log in</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="registerForm" class="auth-form" novalidate="novalidate" hidden="hidden">
+        <p id="registerFormError" class="form-error" role="alert" hidden="hidden"></p>
+
+        <div class="field">
+          <label for="regUsername">Username</label>
+          <input id="regUsername" name="username" type="text" autocomplete="username" />
+          <p class="field-hint">3-20 characters: letters, numbers, and underscores.</p>
+          <p id="regUsernameError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <div class="field">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" name="email" type="email" autocomplete="email" />
+          <p id="regEmailError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" name="password" type="password" autocomplete="new-password" />
+          <p class="field-hint">8-72 characters with at least one letter and one number.</p>
+          <p id="regPasswordError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <div class="field">
+          <label for="regConfirm">Confirm password</label>
+          <input id="regConfirm" name="confirm" type="password" autocomplete="new-password" />
+          <p id="regConfirmError" class="field-error" hidden="hidden"></p>
+        </div>
+
+        <button id="registerSubmitBtn" class="small saved auth-submit" type="submit">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <footer id="pageFooter">
+    <p>Passwords are hashed server-side with bcrypt.</p>
+  </footer>
+
+  <script src="validate.js"></script>
+  <script src="common.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

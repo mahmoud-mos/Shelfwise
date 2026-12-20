@@ -1,0 +1,1269 @@
+/* ==========================================================================
+   style.css - Shelfwise (used by index.html, book.html AND auth.html)
+   --------------------------------------------------------------------------
+   Contents
+     1. Variables (colours, radii, shadows) + dark mode
+     2. Base and helpers
+     3. Background blobs
+     4. Liquid glass
+     5. Buttons and links
+     6. Header (back button, tabs, menu)
+     7. Book cards (collapsed + EXPANDED "Info" card)
+     8. Book page (book.html)
+     9. Bottom bar (search + recommendations)
+    10. Responsive rules, fallbacks, reduced motion
+    11. Covers, auth, pagination, genre filter, toast
+
+   Selectors used on purpose (rubric: class, id, element, combinators):
+     element   body, main, h1, a, button
+     class     .card, .glass, .small, .tag ...
+     id        #header, #tabs, #books ...
+     combinators   >  child        #tabs > .tab
+                   +  next sibling .card-title + .author-link
+                   ~  later sibling .card > .cover ~ .info
+                      (space) descendant  .info-stats dt
+   ========================================================================== */
+
+/* ---------- 1. VARIABLES ----------
+   Every colour, radius and shadow is defined ONCE here. To re-theme the site
+   you only change this block. Dark mode just gives the same names new values
+   (JS adds the class "dark" to <body>). */
+:root {
+  /* the "bouncy" animation curve used for the iOS-like animations */
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  /* brand colour (the teal) */
+  --teal: #0e6b5a;
+  --teal-soft: rgba(14, 107, 90, 0.2);
+  --on-teal: #ffffff;
+  --focus: #0e6b5a;
+
+  /* page colours */
+  --text: #1b2a27;
+  --bg: #dde9e6;
+
+  /* glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.4);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-solid: rgba(244, 249, 248, 0.97);
+  /* used when backdrop-filter is missing */
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px rgba(0, 0, 0, 0.15);
+  --glass-shine: rgba(255, 255, 255, 0.45);
+
+  /* small buttons, info panels, stat chips */
+  --small-bg: rgba(255, 255, 255, 0.5);
+  --small-border: rgba(255, 255, 255, 0.7);
+  --panel-bg: rgba(255, 255, 255, 0.7);
+
+  /* sliding bubble behind the tabs */
+  --lens-bg: rgba(255, 255, 255, 0.8);
+  --lens-shadow: inset 0 1px 0 white, 0 3px 10px rgba(0, 0, 0, 0.2);
+
+  --orb-opacity: 0.75;
+
+  /* shapes */
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 30px;
+  --cover-shadow: 0 8px 16px rgba(0, 0, 0, 0.3), inset 4px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+/* dark mode = the same variable names with dark values */
+body.dark {
+  --focus: #7fe3cf;
+  --text: #e8f0ee;
+  --bg: #08110f;
+
+  --glass-bg: rgba(25, 40, 38, 0.5);
+  --glass-bg-strong: rgba(25, 40, 38, 0.85);
+  --glass-solid: rgba(20, 32, 30, 0.97);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  /* the old version had NO dark colours for the small buttons (light text on a light button) */
+  --small-bg: rgba(255, 255, 255, 0.12);
+  --small-border: rgba(255, 255, 255, 0.25);
+  --panel-bg: rgba(25, 40, 38, 0.8);
+
+  --lens-bg: rgba(255, 255, 255, 0.2);
+  --lens-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 10px rgba(0, 0, 0, 0.4);
+
+  --orb-opacity: 0.45;
+}
+
+/* ---------- 2. BASE AND HELPERS ---------- */
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* the HTML attribute "hidden" must always win over display: flex / grid / block */
+[hidden] {
+  display: none !important;
+}
+
+/* text for screen readers only (used for the search label) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+h1 {
+  margin: 8px 16px;
+  font-size: 26px;
+}
+
+/* a clear outline for keyboard users (the old version had none) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* a message that fills the whole row (empty page, not found, no JavaScript) */
+.empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  margin: 8px 16px;
+  text-align: center;
+}
+
+#pageFooter {
+  padding: 4px 16px 120px;
+  /* big bottom padding: the fixed search bar must not cover the text */
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* ---------- 3. BACKGROUND BLOBS ---------- */
+
+#scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: var(--orb-opacity);
+}
+
+.orb1 {
+  width: 50vmax;
+  height: 50vmax;
+  left: -12vmax;
+  top: -14vmax;
+  background: #79d6c0;
+  animation: move1 25s ease-in-out infinite alternate;
+}
+
+.orb2 {
+  width: 45vmax;
+  height: 45vmax;
+  right: -14vmax;
+  top: 20vh;
+  background: #9bc6ff;
+  animation: move2 30s ease-in-out infinite alternate;
+}
+
+.orb3 {
+  width: 40vmax;
+  height: 40vmax;
+  left: 15vw;
+  bottom: -18vmax;
+  background: #ffd2a0;
+  animation: move3 28s ease-in-out infinite alternate;
+}
+
+@keyframes move1 {
+  to {
+    transform: translate(15vmax, 12vmax) scale(1.15);
+  }
+}
+
+@keyframes move2 {
+  to {
+    transform: translate(-12vmax, 10vmax) scale(0.9);
+  }
+}
+
+@keyframes move3 {
+  to {
+    transform: translate(12vmax, -10vmax) scale(1.2);
+  }
+}
+
+/* ---------- 4. LIQUID GLASS ----------
+   see-through background + blur + shiny edge + light from the top left */
+
+.glass {
+  position: relative;
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-lg);
+}
+
+/* the shiny spot that follows the mouse (common.js sets --mx and --my) */
+.glass::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 0%), var(--glass-shine), rgba(255, 255, 255, 0) 65%);
+}
+
+.glass:hover::after {
+  opacity: 1;
+}
+
+/* ---------- 5. BUTTONS AND LINKS ---------- */
+
+button {
+  font-family: inherit;
+  font-size: 14px;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.4s var(--spring);
+}
+
+button:hover,
+.small:hover,
+.tab:hover,
+#recBtn:hover {
+  transform: scale(1.06);
+}
+
+button:active,
+.small:active,
+.tab:active,
+#recBtn:active {
+  transform: scale(0.92);
+}
+
+a {
+  color: inherit;
+}
+
+/* small pill button; it can be a <button> or an <a> that looks like one */
+.small {
+  display: inline-block;
+  border: 1px solid var(--small-border);
+  background: var(--small-bg);
+  color: inherit;
+  border-radius: var(--radius-md);
+  padding: 6px 12px;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.4s var(--spring);
+}
+
+/* a saved book: solid teal button */
+.small.saved {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--on-teal);
+}
+
+/* underlined text link (author, series) */
+.link {
+  font-size: 13px;
+  text-decoration: underline;
+  opacity: 0.9;
+}
+
+/* genre pill */
+.tag {
+  display: inline-block;
+  background: var(--teal-soft);
+  border-radius: var(--radius-sm);
+  padding: 2px 10px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* ---------- 6. HEADER ---------- */
+
+#header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.roundBtn {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+}
+
+/* the back button shrinks away when it is hidden.
+   visibility:hidden also removes it from the keyboard Tab order (opacity alone did not) */
+#backBtn {
+  transition: transform 0.4s var(--spring), opacity 0.3s;
+}
+
+#backBtn.hidden {
+  opacity: 0;
+  transform: scale(0.5);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* two equal tabs with a glass bubble (the lens) that slides between them */
+#tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 25px;
+}
+
+#lens {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 21px;
+  background: var(--lens-bg);
+  box-shadow: var(--lens-shadow);
+  transition: transform 0.6s var(--spring);
+}
+
+/* child combinator: only the links directly inside #tabs */
+#tabs>.tab {
+  position: relative;
+  z-index: 1;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.75;
+  /* was 0.6: too faint to read */
+  transition: transform 0.4s var(--spring), opacity 0.3s;
+}
+
+#tabs>.tab.active {
+  opacity: 1;
+}
+
+#menu {
+  position: absolute;
+  right: 16px;
+  top: 64px;
+  padding: 14px;
+  width: 200px;
+  transform-origin: top right;
+  animation: popIn 0.5s var(--spring);
+}
+
+#menu>p {
+  margin-top: 0;
+}
+
+/* ---------- 7. BOOK CARDS ---------- */
+
+#books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 24px 16px;
+  align-items: start;
+  padding: 8px 16px;
+}
+
+/* every card slides up and fades in (the JS gives each one a small delay) */
+.card {
+  animation: rise 0.6s var(--spring) backwards;
+}
+
+.card-title {
+  margin: 10px 0 2px 0;
+  font-size: 15px;
+}
+
+.title-link {
+  text-decoration: none;
+}
+
+.title-link:hover {
+  text-decoration: underline;
+}
+
+/* adjacent sibling: the author link that comes right after the title */
+.card-title+.author-link {
+  display: inline-block;
+}
+
+.reason {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.facts {
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+/* adjacent sibling: space between the price and the page count */
+.facts>.price+.pages {
+  margin-left: 2px;
+}
+
+.card-body>.actions {
+  margin-top: 8px;
+}
+
+/* ----- the cover ----- */
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 210px;
+  padding: 12px;
+  border-radius: 6px var(--radius-md) var(--radius-md) 6px;
+  color: white;
+  text-decoration: none;
+  box-shadow: var(--cover-shadow);
+  transition: transform 0.5s var(--spring);
+}
+
+.cover:hover {
+  transform: translateY(-8px);
+}
+
+.cover-title {
+  font-size: 19px;
+}
+
+.cover-author {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* ----- the INFO panel (stats chips + description) ----- */
+.info {
+  padding: 18px;
+  background: var(--panel-bg);
+  border-radius: var(--radius-lg);
+  font-size: 14px;
+  transform-origin: top;
+}
+
+.info:not([hidden]) {
+  animation: popIn 0.5s var(--spring);
+}
+
+.info-description {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: 14px;
+  border-left: 4px solid var(--book-color, var(--teal));
+  /* the colour of the book (set by script.js) */
+}
+
+/* the grid of "chips": Genre / Series / Pages / Price */
+.info-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+.info-stats>div {
+  padding: 10px 12px;
+  background: var(--small-bg);
+  border: 1px solid var(--small-border);
+  border-radius: var(--radius-md);
+}
+
+.info-stats dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.75;
+}
+
+.info-stats dd {
+  margin: 4px 0 0;
+  font-weight: bold;
+}
+
+/* ----- the EXPANDED card (Info button) -----
+   The card jumps to the full width of the grid. Layout (two columns):
+        +-----------+--------------------------+
+        |   COVER   |  title, author, buttons  |
+        |  (big)    |                          |
+        +-----------+--------------------------+
+        |        INFO panel (under the book)   |
+        +--------------------------------------+
+   The animation reveals the card from the right edge towards the LEFT. */
+.card.expanded {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  grid-template-areas:
+    "cover body"
+    "info  info";
+  gap: 20px 28px;
+  align-items: start;
+  padding: 24px;
+  border-radius: 28px;
+  animation: expandLeft 0.7s var(--spring);
+}
+
+.card.expanded>.cover {
+  grid-area: cover;
+  height: 360px;
+  padding: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 6px 0 0 rgba(255, 255, 255, 0.2);
+  /* a soft glow in the colour of the book (the first line is the fallback for old browsers) */
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--book-color, #000) 55%, transparent), inset 6px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+.card.expanded>.cover .cover-title {
+  font-size: 28px;
+}
+
+.card.expanded>.cover .cover-author {
+  font-size: 12px;
+}
+
+.card.expanded>.card-body {
+  grid-area: body;
+}
+
+/* general sibling: the info panel that comes after the cover */
+.card.expanded>.cover~.info {
+  grid-area: info;
+}
+
+.card.expanded .card-title {
+  font-size: 28px;
+  margin-top: 0;
+}
+
+.card.expanded .facts {
+  font-size: 15px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes popUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* the expanded card is revealed from its RIGHT edge towards the LEFT */
+@keyframes expandLeft {
+  from {
+    opacity: 0.3;
+    clip-path: inset(0 0 0 65% round 28px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 28px);
+  }
+}
+
+/* ---------- 8. BOOK PAGE (book.html) ---------- */
+
+#bookPage {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: 32px;
+  align-items: start;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+/* the page has no fixed bottom bar, so the footer needs less space */
+.book-view #pageFooter {
+  padding-bottom: 24px;
+}
+
+.cover-large {
+  height: 440px;
+  padding: 22px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4), inset 8px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+.cover-large:hover {
+  transform: none;
+  /* the big cover does not lift: it is not a link */
+}
+
+.cover-large .cover-title {
+  font-size: 32px;
+}
+
+.cover-large .cover-author {
+  font-size: 13px;
+}
+
+#bookDetails {
+  padding: 28px;
+}
+
+#bookDetails>h1 {
+  margin: 0 0 4px;
+  font-size: 34px;
+}
+
+.byline {
+  margin: 0 0 12px;
+}
+
+.book-description {
+  font-size: 17px;
+  line-height: 1.65;
+  margin: 16px 0 20px;
+}
+
+#related {
+  grid-column: 1 / -1;
+}
+
+#related>h2 {
+  margin: 8px 0 12px;
+}
+
+#relatedBooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px 16px;
+}
+
+.mini-card>.cover {
+  height: 170px;
+}
+
+.mini-card>h3 {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+/* ---------- 9. BOTTOM BAR ---------- */
+
+#bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* the search box, the suggestions and the recommend button all live in this
+   box, so they are always centred together (the old dropdown was off-centre) */
+#searchWrap {
+  position: relative;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+#searchBox {
+  display: flex;
+  padding: 6px 8px 6px 18px;
+  border-radius: var(--radius-pill);
+  transition: transform 0.5s var(--spring);
+}
+
+/* the search bar grows a little when you click in it */
+#searchBox:focus-within {
+  transform: scale(1.03);
+  outline: 3px solid var(--focus);
+  /* visible focus ring for the whole bar */
+}
+
+#searchInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  font-size: 16px;
+  color: inherit;
+  outline: none;
+  /* the ring is drawn on #searchBox instead */
+}
+
+#searchBox>button {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: var(--teal);
+  color: var(--on-teal);
+  padding: 10px 18px;
+  border-radius: var(--radius-lg);
+}
+
+#recBtn {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--teal);
+  color: var(--on-teal);
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.4s var(--spring);
+}
+
+/* the suggestions open ABOVE the search box */
+#searchResults {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 6px;
+  background-color: var(--glass-bg-strong);
+  animation: popUp 0.5s var(--spring);
+}
+
+.result {
+  display: block;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.result:hover,
+.result:focus-visible {
+  background: var(--teal-soft);
+}
+
+/* ---------- 10. RESPONSIVE, FALLBACKS, REDUCED MOTION ---------- */
+
+/* browsers WITHOUT backdrop-filter: use an almost solid background so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+  .glass,
+  #searchResults {
+    background-color: var(--glass-solid);
+  }
+}
+
+/* tablets and phones */
+@media (max-width: 700px) {
+
+  /* three huge blurred animated blobs make phones lag: stop the movement and blur less */
+  .orb {
+    animation: none;
+    filter: blur(40px);
+  }
+
+  #bookPage {
+    grid-template-columns: 1fr;
+    /* cover on top, details below */
+    gap: 20px;
+  }
+
+  .cover-large {
+    height: 380px;
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  #bookDetails {
+    padding: 20px;
+  }
+
+  #bookDetails>h1 {
+    font-size: 28px;
+  }
+
+  /* expanded card: one column (cover, then text, then the info panel) */
+  .card.expanded {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "cover"
+      "body"
+      "info";
+    padding: 16px;
+  }
+
+  .card.expanded>.cover {
+    height: 300px;
+    max-width: 220px;
+  }
+}
+
+/* small phones (about 360px wide) */
+@media (max-width: 480px) {
+  h1 {
+    font-size: 22px;
+  }
+
+  #header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .roundBtn {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  #tabs>.tab {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  #menu {
+    right: 10px;
+    top: 56px;
+  }
+
+  #books {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 18px 12px;
+    padding: 8px 10px;
+  }
+
+  .cover {
+    height: 190px;
+  }
+
+  #bottomBar {
+    padding: 8px 10px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* turn animations off for people who asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 11. COVERS, AUTH, PAGINATION, GENRE FILTER, TOAST ---------- */
+
+/* Real cover image layered cleanly over the color fallback */
+.cover {
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.cover.has-img > .cover-img {
+  opacity: 1;
+}
+
+.cover.has-img > .cover-title,
+.cover.has-img > .cover-author {
+  opacity: 0;
+}
+
+/* View header + genre dropdown */
+#viewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 0 16px;
+}
+
+#viewHeader > h1 {
+  margin: 8px 0;
+}
+
+#genreSelect {
+  font-family: inherit;
+  font-size: 14px;
+  color: inherit;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+#genreSelect > option {
+  color: #1b2a27;
+  background: #ffffff;
+}
+
+/* Profile menu auth controls */
+.menu-user {
+  font-weight: bold;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-btn {
+  text-align: center;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Empty state buttons */
+.empty > p {
+  margin: 0 0 14px;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Rating badge on book.html */
+.rating-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 10px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--small-bg);
+  border: 1px solid var(--small-border);
+}
+
+/* Pagination */
+#pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 24px 16px 8px;
+}
+
+.page-info {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.page-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Toast notification */
+#toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  font-size: 14px;
+  background-color: var(--glass-bg-strong);
+  animation: popIn 0.35s var(--spring);
+}
+
+#toast.error {
+  border-color: #c93b3b;
+}
+
+.toast-link {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* Auth page */
+#authMain {
+  max-width: 440px;
+  margin: 20px auto 32px;
+  padding: 0 16px;
+}
+
+#authCard {
+  padding: 26px;
+  border-radius: 26px;
+}
+
+#authHeading {
+  margin: 18px 0 4px;
+  font-size: 28px;
+}
+
+.auth-subtitle {
+  margin: 0 0 20px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.mode-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--small-bg);
+  border: 1px solid var(--small-border);
+}
+
+#authLens {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 18px;
+  background: var(--lens-bg);
+  box-shadow: var(--lens-shadow);
+  transition: transform 0.5s var(--spring);
+}
+
+.mode-tab {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: none;
+  padding: 9px 12px;
+  font-weight: bold;
+  opacity: 0.72;
+}
+
+.mode-tab.active {
+  opacity: 1;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field > label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.field > input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: var(--small-bg);
+  border: 1px solid var(--small-border);
+  border-radius: var(--radius-md);
+}
+
+.field > input.invalid {
+  border-color: #c93b3b;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  color: #b42318;
+  font-weight: bold;
+}
+
+body.dark .field-error,
+body.dark .form-error {
+  color: #ff9a92;
+}
+
+.form-error {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(201, 59, 59, 0.14);
+  border: 1px solid rgba(201, 59, 59, 0.35);
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 11px 16px;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  #authCard {
+    padding: 20px;
+  }
+
+  #viewHeader {
+    padding: 0 10px;
+  }
+
+  #genreSelect {
+    width: 100%;
+  }
+}
+#askMain {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#askCard,
+#askResultSection {
+  padding: 20px;
+}
+
+#askInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: inherit;
+  background: var(--small-bg);
+  border: 1px solid var(--small-border);
+  border-radius: var(--radius-md);
+}
+
+#askInput.invalid {
+  border-color: #c93b3b;
+}
+
+.ask-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 24px 16px;
+  align-items: start;
+  padding: 8px 0;
+}
+
+.muted {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.82;
+}
+
+#tabs.three-tabs,
+#tabs:has(#askTab) {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+#tabs:has(#askTab) #lens {
+  width: calc(33.333% - 4px);
+}
+
+#tabs:has(#askTab) > .tab {
+  padding: 9px 10px;
+  font-size: 13px;
+}
+
+#askResultSection h2,
+#askBooksHeading {
+  margin-top: 0;
+}
